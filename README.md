@@ -5,7 +5,7 @@ where agents reserve and sell them. When the desk changes a lot, every open copy
 seconds, with no reload.
 
 It runs on Cloudflare Workers with a D1 database, in strict TypeScript, with no framework and no runtime
-dependency.
+dependency. Built by Grafica Group (https://grafica.group) as a portfolio piece.
 
 **Preview:** https://planmap.luis-gallego.workers.dev (Spanish at `/es/`). It is marked noindex.
 **Sales desk:** https://planmap.luis-gallego.workers.dev/admin. The sign-in page prints two demonstration
@@ -53,8 +53,9 @@ Browser                               Cloudflare
 ```
 
 Code shared by both sides lives in `src/shared`: the types, the sales rules, the formats, the colour tokens and
-every sentence of copy in English and Spanish. The Worker and the browser import the same functions, so the first
-HTML and the later updates cannot disagree about how a lot is shown.
+every sentence of copy in English and Spanish. The Worker and the browser import the same functions for a lot's
+label, price, status word and hatch, so the first HTML and the later updates format a lot the same way. One part
+has no server twin: the card for the chosen lot is built in the browser only.
 
 ### Where things are
 
@@ -76,11 +77,11 @@ HTML and the later updates cannot disagree about how a lot is shown.
 **Polling with an ETag, not WebSockets.** The page asks `GET /api/lots` every 4 seconds and sends the data
 version it holds. Unchanged, the Worker reads one number and answers `304` with no body. The version is the id of
 the newest audit row, so it moves exactly when something audited changes. A hidden tab stops asking, and after
-failures the page backs off to once in 30 seconds. The cost: a change takes up to 4 seconds to show, and every
-open tab makes 21,600 small requests a day. Durable Objects with WebSockets would push changes at once and stay
-quiet in between. I did not use them here because the integration tests run the Worker against a real D1
-through wrangler's platform proxy, which cannot host a Durable Object, and for 60 lots the simpler design is
-enough. It is the first thing I would change for a development with heavy traffic.
+failures the page backs off to once in 30 seconds. The cost: a change takes up to 4 seconds to show, and a tab
+left visible all day makes up to 21,600 small requests. For 60 lots and a sales desk of a few people, 4 seconds
+is enough, and that is the reason for the choice. Durable Objects with WebSockets would push changes at once and
+stay quiet in between; they would also have cost the integration tests their simple set-up, since wrangler's
+platform proxy cannot host one. It is the first thing to change for a development with heavy traffic.
 
 **No framework.** Pages are template strings; the browser code is two small bundles of plain TypeScript. The whole
 map page is 16 kB of HTML and 10 kB of CSS and script over the wire (gzip, measured on the preview). The cost:
@@ -94,8 +95,10 @@ its sign-in does not.
 **Two writers, one lot.** Each lot has a version. A write says which version it read, and the `UPDATE` matches
 only that version, so the second of two simultaneous writers changes nothing and gets `409` with the lot as it
 now is. The `UPDATE` and its audit row go in one D1 batch, which is one transaction, and the audit row is
-written only if that `UPDATE` won (it selects on a random id the update just set). The cost: one extra read after
-each write to return the lot.
+written only if that `UPDATE` won (it selects on a random id the update just set). A test sends two requests at
+the same moment, for a status and again for a price, and expects one `200`, one `409` and one new audit row. It
+runs against the local D1, which is SQLite in one process; the deployed database was not raced. The cost: one
+extra read after each write to return the lot.
 
 **An audit log the application cannot rewrite.** Two SQLite triggers abort any `UPDATE` or `DELETE` on
 `audit_log`. Even the daily reset of the demonstration appends rows instead of clearing the table.
@@ -103,11 +106,12 @@ each write to return the lot.
 **Sign-in with no secret to keep.** Passwords are PBKDF2-SHA256 hashes, each with its own salt. A session is a
 random 32-byte token; D1 stores only its SHA-256, so a copy of the database opens no session. The cookie is
 `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`, 12 hours. Every changing request must also carry this site's
-own `Origin`. Five failed sign-ins per connection and user name lock that pair for 15 minutes. There is no
-Worker secret and no API key anywhere in this project. The cost, stated plainly: the hash uses 100,000 iterations, the most
-Workers' Web Crypto accepts as far as I know (not re-measured here), and below the 600,000 OWASP recommends for
-SHA-256. A production system should sign in through an
-identity provider, or hash with a memory-hard function outside the Worker.
+own `Origin`. Sign-in attempts are counted per connection and user name, in one statement before the password
+is looked at, so a parallel burst cannot slip under the limit: the sixth attempt in 15 minutes is refused, and a
+success clears the count. There is no Worker secret and no API key anywhere in this project. The cost, stated
+plainly: the hash uses 100,000 iterations, which costs about 0.3 seconds a sign-in on the preview and is below
+the 600,000 OWASP recommends for SHA-256. A higher count was not tried on the deployed Worker. A production
+system should sign in through an identity provider, or hash with a memory-hard function outside the Worker.
 
 **Geometry in code, facts in the database.** A lot's outline never changes, so it ships with the code. Price and
 status change, so they live in D1.
@@ -122,10 +126,11 @@ status change, so they live in D1.
 - **Never colour alone.** Reserved lots are hatched and sold lots cross-hatched; badges carry the word.
 - **The list view** is the same data as a table with row headers, filters and sorting, and each row can show its
   lot on the plan. On a phone the rows become cards and keep their table roles.
-- **On a phone** the plan opens at double size inside a scrolling frame, so a lot is at least 24 px to touch,
-  with zoom buttons; the chosen lot opens as a sheet with a close button.
+- **On a phone** the plan opens at double size inside a scrolling frame, so every lot is at least 24 px to
+  touch (a test measures all 60), with zoom buttons; the chosen lot opens as a sheet with a close button.
 - **Contrast is a test, not a claim.** 23 colour pairs are measured against 4.5:1 or 3:1 in the unit tests.
-  Hover states are measured in the browser, and a Tab walk checks that every stop shows a focus mark.
+  Hover states are measured in the browser, and a Tab walk (desktop width only) checks that every stop shows a
+  focus mark.
 - **Reduced motion** turns off every animation and transition; a test reads it both ways.
 - **axe** (WCAG 2.0 to 2.2, A and AA) runs on eight states of the app, including the open dialog, the open phone
   menu and the form with errors shown, and reports no violation. The same run plants two faults that axe must
@@ -136,7 +141,7 @@ tree in Chromium only.
 
 ## How each check is known to work
 
-A passing test proves little unless it can fail. `scripts/redgreen.sh` copies the repository eight times, plants
+A passing test proves little unless it can fail. `scripts/redgreen.sh` copies the repository nine times, plants
 one fault in each copy, and passes only if the matching check goes red; then the untouched tree must pass.
 
 | Planted fault | The check that must fail |
@@ -149,8 +154,10 @@ one fault in each copy, and passes only if the matching check goes red; then the
 | An em dash in the copy | "carries no em dash, en dash or guillemet" |
 | Secondary text made paler | "ink-2 on paper is at least 4.5" |
 | The audit log's delete trigger removed | "keeps the audit log append-only" |
+| The version taken out of the price `UPDATE` | "refuses a price sent with a version that is no longer current" |
 
-It runs in CI on every push. The browser tests carry their own planted faults in the same run: a block wider
+GitHub Actions runs two jobs on every push: build, types, lint, unit and integration tests and this script in
+one; the Playwright suite in the other. The browser tests carry their own planted faults in the same run: a block wider
 than the window, a paragraph ending on one word, a link that turns the colour of its ground under the pointer,
 and two accessibility faults for axe.
 
@@ -159,9 +166,9 @@ behind, and failed when run alone. It now writes its own row.
 
 | Layer | Count | Runs against |
 |---|---|---|
-| Unit | 39 | Pure functions: rules, plan geometry, formats, copy, contrast, password hashing |
-| Integration | 25 | The Worker's own `fetch` with a real D1 (Miniflare) and the real migrations |
-| End to end | 35, on desktop and phone projects | A local Worker on a fresh D1; the read-only ones also run against the preview |
+| Unit | 16 tests and 23 contrast rows (the runner reports 39) | Pure functions: rules, plan geometry, formats, copy, contrast, password hashing |
+| Integration | 28 | The Worker's own `fetch` with a real D1 (Miniflare) and the real migrations |
+| End to end | 35 written; 51 runs pass across the desktop and phone projects, 19 are skipped as belonging to the other width | A local Worker on a fresh D1; the read-only ones also run against the preview |
 
 ## Measured on the preview, 9 December 2026
 
@@ -170,10 +177,11 @@ behind, and failed when run alone. It now writes its own row.
 | Lighthouse 13.7.0, mobile, map page, three runs | Performance 100, Accessibility 100, Best practices 100 |
 | Lighthouse SEO | 66. The only failing audit is `is-crawlable`: the preview is noindex on purpose |
 | Largest contentful paint, layout shift, blocking time | 1.1 to 1.2 s, 0 to 0.015, 0 ms |
-| The same page on a 150 kbps line (planted) | Performance 65, so the 100 is a reading that can fall |
+| The same page on a 150 kbps line (planted) | Performance 65: the score moves when the network does |
 | Transfer, gzip | HTML 16.2 kB, CSS 5.8 kB, map script 4.2 kB, desk script 3.5 kB |
 
-The figures are in `lighthouse/summary.json`.
+The figures are in `lighthouse/summary.json`. Lighthouse was run by hand, not in CI: nothing here stops a later
+commit from making the page slower.
 
 ## Run it
 
@@ -188,7 +196,7 @@ npm run dev                           # builds, creates the local D1, serves htt
 ```sh
 npm run typecheck && npm run lint
 npm run test:unit                     # unit and integration
-npm run redgreen                      # the eight planted faults
+npm run redgreen                      # the nine planted faults
 npx playwright install chromium       # once
 npx playwright test                   # starts its own Worker on a fresh database
 E2E_BASE_URL=https://planmap.luis-gallego.workers.dev npx playwright test   # read-only tests on the preview
@@ -204,8 +212,10 @@ To change the lots, edit `src/data/plan.ts` and run `npm run seed:gen`.
 - One development, one plan. The data model has no development id.
 - The demonstration accounts are public, so anyone with the address can change a lot until the daily reset.
   `DEMO_MODE` off removes the hint and the reset; real users would then be created by a migration.
-- The rate limits are fixed windows keyed by a hash of the connecting address. They slow a script; they are
-  not a defence against a distributed attack.
+- The rate limits are fixed windows keyed by a hash of the connecting address, and the sign-in one also by
+  user name. They slow a script; they are not a defence against a distributed attack, and one address trying one
+  password across many user names is not slowed at all.
+- Expired sessions and old counters are cleared when someone signs in, not on a schedule.
 - An enquiry is stored and shown at the desk. It sends no e-mail and no notification.
 - Prices are in US dollars only, and times are shown in one time zone (UTC-6).
 - Zoom has three fixed steps inside a scrolling frame; there is no free pan and pinch on the drawing itself.
@@ -214,3 +224,4 @@ To change the lots, edit `src/data/plan.ts` and run `npm run seed:gen`.
 
 Typefaces: Archivo (Omnibus-Type) and IBM Plex Mono (IBM), both under the SIL Open Font License 1.1, self-hosted
 as latin subsets with their licences in `public/fonts/`. Built by Grafica Group, https://grafica.group.
+The code carries no licence yet: the repository is private and all rights are reserved.

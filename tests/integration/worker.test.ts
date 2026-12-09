@@ -164,6 +164,30 @@ describe('changing a lot', () => {
     expect((await lot(target.id)).status).toBe('available');
     expect(((await (await h.fetch('/api/admin/state', { cookie: manager })).json()) as AdminState).audit.length).toBe(before);
   });
+  it('lets exactly one of two simultaneous writers win, for a status and for a price', async () => {
+    const target = await first('available');
+    const audits = async (): Promise<number> => (await h.env.DB.prepare('SELECT COUNT(*) AS n FROM audit_log WHERE lot_id = ?1').bind(target.id).first<{ n: number }>())?.n ?? 0;
+    const before = await audits();
+    // Both requests leave together with the same version: neither has seen the other.
+    const reserve = (cookie: string): Promise<Response> => h.fetch(`/api/admin/lots/${target.id}/status`, { ...post({ to: 'reserved', expectedVersion: target.version }), cookie });
+    const both = await Promise.all([reserve(agent), reserve(manager)]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await audits()).toBe(before + 1);
+    const now = await lot(target.id);
+    expect(now).toMatchObject({ status: 'reserved', version: target.version + 1 });
+    const price = (usd: number): Promise<Response> => h.fetch(`/api/admin/lots/${target.id}/price`, { ...post({ priceUsd: usd, expectedVersion: now.version }), cookie: manager });
+    const prices = await Promise.all([price(40_000), price(41_000)]);
+    expect(prices.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await audits()).toBe(before + 2);
+    expect((await lot(target.id)).version).toBe(target.version + 2);
+  });
+  it('refuses a price sent with a version that is no longer current', async () => {
+    const target = await first('available');
+    expect((await h.fetch(`/api/admin/lots/${target.id}/price`, { ...post({ priceUsd: target.priceUsd + 100, expectedVersion: target.version }), cookie: manager })).status).toBe(200);
+    const late = await h.fetch(`/api/admin/lots/${target.id}/price`, { ...post({ priceUsd: target.priceUsd + 900, expectedVersion: target.version }), cookie: manager });
+    expect(late.status).toBe(409);
+    expect((await lot(target.id)).priceUsd).toBe(target.priceUsd + 100);
+  });
   it('holds the roles: an agent cannot sell directly, undo a sale or edit a price', async () => {
     const free = await first('available');
     const sold = await first('sold');
@@ -215,6 +239,11 @@ describe('enquiries', () => {
     const before = ((await (await h.fetch('/api/admin/state', { cookie: agent })).json()) as AdminState).enquiries.length;
     expect((await send({ name: 'Bot', contact: 'bot contact', website: 'http://spam.example' })).status).toBe(201);
     expect(((await (await h.fetch('/api/admin/state', { cookie: agent })).json()) as AdminState).enquiries.length).toBe(before);
+  });
+  it('holds the limit against a burst sent all at once', async () => {
+    const burst = await Promise.all(Array.from({ length: 12 }, () => send({ name: 'Burst', contact: '555 0103' }, '203.0.113.200')));
+    expect(burst.filter((r) => r.status === 201)).toHaveLength(5);
+    expect(burst.filter((r) => r.status === 429)).toHaveLength(7);
   });
   it('limits one connection to five an hour', async () => {
     for (let i = 0; i < 5; i++) expect((await send({ name: 'Many', contact: '555 0101' }, '203.0.113.99')).status).toBe(201);

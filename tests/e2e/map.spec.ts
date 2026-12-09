@@ -181,8 +181,8 @@ test.describe('phone layout', () => {
   test('a chosen lot opens as a sheet with a close button, and lots are at least 24 px to touch', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone only');
     await page.goto('/');
-    const size = await page.locator('#lot-A-01 .lot-shape').boundingBox();
-    expect(Math.min(size?.width ?? 0, size?.height ?? 0)).toBeGreaterThanOrEqual(24);
+    const smallest = await page.locator('#plan-lots .lot-shape').evaluateAll((els) => Math.min(...els.map((el) => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))));
+    expect(smallest).toBeGreaterThanOrEqual(24);
     await page.locator('#lot-A-01').click();
     await expect(page.locator('#card')).toBeVisible();
     expect(await page.locator('#card').evaluate((el) => getComputedStyle(el).position)).toBe('fixed');

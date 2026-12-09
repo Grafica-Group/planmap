@@ -5,7 +5,7 @@ import type { Role, SessionUser } from '../shared/types.ts';
  * token whose SHA-256 is the only thing written to D1. A copy of the database opens no session.
  */
 
-/** Workers' Web Crypto refuses more than 100,000 PBKDF2 iterations. */
+/** Measured working on the deployed free plan (about 0.3 s a sign-in). A higher count was not measured there. */
 export const PBKDF2_ITERATIONS = 100_000;
 export const SESSION_HOURS = 12;
 

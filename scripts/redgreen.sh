@@ -14,6 +14,7 @@
 #   6 an em dash in the copy                unit: "carries no em dash, en dash or guillemet"
 #   7 secondary text made paler             unit: "ink-2 on paper is at least 4.5"
 #   8 the audit log's delete trigger gone   integration: "keeps the audit log append-only"
+#   9 the version out of the price UPDATE   integration: "refuses a price sent with a version that is no longer current"
 set -u
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
@@ -64,9 +65,12 @@ plant "7 secondary text paler" src/shared/tokens.ts "t.replace(\"'ink-2': '#4552
 plant "8 audit delete trigger gone" migrations/0001_schema.sql "t.replace(\"CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\", '')" \
   npx vitest run tests/integration -t "keeps the audit log append-only"
 
+plant "9 version out of the price UPDATE" src/worker/db.ts "t.replace('WHERE id = ?5 AND version = ?6', 'WHERE id = ?5 AND ?6 = ?6')" \
+  npx vitest run tests/integration -t "refuses a price sent with a version"
+
 echo "--- the untouched tree"
 npx tsc --noEmit -p tsconfig.json && npx tsc --noEmit -p tsconfig.client.json && npx vitest run > "$WORK/green.log" 2>&1
 green=$?
 tail -4 "$WORK/green.log"
-echo "reds caught: $caught of 8 · missed or void: $missed · green tree exit: $green"
-[ $missed -eq 0 ] && [ $caught -eq 8 ] && [ $green -eq 0 ]
+echo "reds caught: $caught of 9 · missed or void: $missed · green tree exit: $green"
+[ $missed -eq 0 ] && [ $caught -eq 9 ] && [ $green -eq 0 ]

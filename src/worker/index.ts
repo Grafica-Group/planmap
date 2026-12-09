@@ -2,7 +2,7 @@ import { strings } from '../shared/i18n.ts';
 import type { ApiError, Lang } from '../shared/types.ts';
 import { isStatus } from '../shared/types.ts';
 import { checkCredentials, createSession, destroySession, sessionCookie, sessionUser, sha256Hex, SESSION_HOURS } from './auth.ts';
-import { addEnquiry, adminState, changePrice, changeStatus, clearHits, dataVersion, deskStamp, hit, hits, publicState, resetDemo } from './db.ts';
+import { addEnquiry, adminState, changePrice, changeStatus, clearHits, dataVersion, deskStamp, hit, publicState, purgeExpired, resetDemo } from './db.ts';
 import type { ChangeResult } from './db.ts';
 import { adminPage, signInPage } from './render/admin-page.ts';
 import { mapPage, notFoundPage, POLL_MS } from './render/map-page.ts';
@@ -139,15 +139,15 @@ async function api(request: Request, env: Env, url: URL, now: Date): Promise<Res
     if (!body) return asForm ? back(false) : fail(400, 'bad_request');
     // The trap field: a person never sees it. A filled one is answered like a success and nothing is stored.
     if (text(body.website) !== '') return asForm ? back(true) : json({ ok: true }, 201);
+    // Counted before anything is stored, in one statement, so a burst of parallel requests cannot slip under the limit.
     const key = `enquiry:${await clientKey(request)}`;
-    if ((await hits(env.DB, key, ENQUIRY_WINDOW, now)) >= ENQUIRY_LIMIT) return asForm ? back(false) : fail(429, 'rate_limited');
+    if ((await hit(env.DB, key, ENQUIRY_WINDOW, now)) > ENQUIRY_LIMIT) return asForm ? back(false) : fail(429, 'rate_limited');
     const bad = await addEnquiry(
       env.DB,
       { name: text(body.name), contact: text(body.contact), lotId: text(body.lotId) || null, message: text(body.message), lang },
       now,
     );
     if (bad.length > 0) return asForm ? back(false) : json({ error: 'invalid', fields: bad }, 422);
-    await hit(env.DB, key, ENQUIRY_WINDOW, now);
     return asForm ? back(true) : json({ ok: true }, 201);
   }
 
@@ -202,17 +202,17 @@ async function signIn(request: Request, env: Env, url: URL, lang: Lang, now: Dat
   } catch {
     // An unreadable body is a failed attempt like any other.
   }
-  // Failures are counted per connection and user name, so guessing one account cannot lock out another.
+  // Attempts are counted per connection and user name, so guessing one account cannot lock out another. The count
+  // is taken in one statement before the password is looked at, so parallel guesses cannot slip under the limit;
+  // a success clears it.
   const key = `signin:${await clientKey(request)}:${await sha256Hex(username)}`;
-  if ((await hits(env.DB, key, SIGN_IN_WINDOW, now)) >= SIGN_IN_LIMIT) {
+  if ((await hit(env.DB, key, SIGN_IN_WINDOW, now)) > SIGN_IN_LIMIT) {
     return html(signInPage(lang, url.origin, demo, s.signInRate, username), 429, { 'Retry-After': String(SIGN_IN_WINDOW) });
   }
   const user = await checkCredentials(env.DB, username, password);
-  if (!user) {
-    await hit(env.DB, key, SIGN_IN_WINDOW, now);
-    return html(signInPage(lang, url.origin, demo, s.signInErr, username), 401);
-  }
+  if (!user) return html(signInPage(lang, url.origin, demo, s.signInErr, username), 401);
   await clearHits(env.DB, key);
+  await purgeExpired(env.DB, now);
   const token = await createSession(env.DB, user.id, now);
   return redirect(adminPath, { 'Set-Cookie': sessionCookie(url, token, SESSION_HOURS * 3600) });
 }

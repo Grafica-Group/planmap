@@ -28,6 +28,11 @@ export function lotLabel(lot: PublicLot, s: Strings): string {
   return parts.join(', ');
 }
 
+/** A pattern over the colour: reserved is hatched and sold cross-hatched, so status never rests on colour alone. */
+export function hatchFill(status: LotStatus): string {
+  return status === 'reserved' ? 'url(#hatch-reserved)' : status === 'sold' ? 'url(#hatch-sold)' : 'none';
+}
+
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }

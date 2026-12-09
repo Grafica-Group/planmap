@@ -1,6 +1,7 @@
 node_modules/
 .wrangler/
 .tmp/
+.vitest/
 public/assets/
 public/fonts/*.woff2
 src/generated/

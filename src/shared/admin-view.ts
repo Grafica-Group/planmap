@@ -26,17 +26,17 @@ export function adminLotRows(lots: readonly AdminLot[], role: Role, s: Strings, 
       const buttons = nextStatuses(role, lot.status).map((to) => {
         const label = actionLabel(lot.status, to, s);
         const kind = to === 'available' ? ' btn-outline' : '';
-        return `<button type="button" class="btn btn-sm${kind}" data-act="status" data-id="${lot.id}" data-to="${to}" aria-label="${e(fill(s.actFor, { action: label, id: lot.id }))}">${e(label)}</button>`;
+        return `<button type="button" class="btn btn-sm${kind}" data-act="status" data-id="${e(lot.id)}" data-to="${to}" aria-label="${e(fill(s.actFor, { action: label, id: lot.id }))}">${e(label)}</button>`;
       });
       if (canEditPrice(role)) {
         buttons.push(
-          `<button type="button" class="btn btn-sm btn-outline" data-act="price" data-id="${lot.id}" aria-label="${e(fill(s.actFor, { action: s.actPrice, id: lot.id }))}">${e(s.actPrice)}</button>`,
+          `<button type="button" class="btn btn-sm btn-outline" data-act="price" data-id="${e(lot.id)}" aria-label="${e(fill(s.actFor, { action: s.actPrice, id: lot.id }))}">${e(s.actPrice)}</button>`,
         );
       }
       const actions = buttons.length > 0 ? buttons.join('') : `<span class="muted">${e(s.noAction)}</span>`;
       const updated = lot.updatedBy ? `${formatWhen(lot.updatedAt, lang)} · ${lot.updatedBy}` : formatWhen(lot.updatedAt, lang);
-      return `<tr role="row" data-id="${lot.id}" data-status="${lot.status}">
-<th role="rowheader" scope="row"><span class="cell-k" aria-hidden="true">${e(s.thLot)}</span><span class="mono">${lot.id}</span></th>
+      return `<tr role="row" data-id="${e(lot.id)}" data-status="${lot.status}">
+<th role="rowheader" scope="row"><span class="cell-k" aria-hidden="true">${e(s.thLot)}</span><span class="mono">${e(lot.id)}</span></th>
 <td role="cell"><span class="cell-k" aria-hidden="true">${e(s.thArea)}</span><span class="mono">${formatArea(lot.areaM2)}</span></td>
 <td role="cell"><span class="cell-k" aria-hidden="true">${e(s.thPrice)}</span><span class="mono">${formatPrice(lot.priceUsd)}</span></td>
 <td role="cell"><span class="cell-k" aria-hidden="true">${e(s.thStatus)}</span>${statusBadge(lot.status, s)}</td>

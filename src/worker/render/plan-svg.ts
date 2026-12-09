@@ -1,15 +1,10 @@
 import { BLOCKS, PLAN_FEATURES, PLAN_LOTS, VIEW, tilt } from '../../data/plan.ts';
 import type { Point } from '../../data/plan.ts';
-import { escapeHtml, lotLabel } from '../../shared/format.ts';
+import { escapeHtml, hatchFill, lotLabel } from '../../shared/format.ts';
 import type { Strings } from '../../shared/i18n.ts';
-import type { LotStatus, PublicLot } from '../../shared/types.ts';
+import type { PublicLot } from '../../shared/types.ts';
 
 const TILT = -2.5;
-
-/** A pattern over the colour: reserved is hatched and sold cross-hatched, so status never rests on colour alone. */
-export function hatchFill(status: LotStatus): string {
-  return status === 'reserved' ? 'url(#hatch-reserved)' : status === 'sold' ? 'url(#hatch-sold)' : 'none';
-}
 
 function pts(points: readonly Point[]): string {
   return points.map((p) => `${p[0]},${p[1]}`).join(' ');
@@ -97,7 +92,7 @@ export function planSvg(lots: readonly PublicLot[], s: Strings): string {
     `<g class="north" transform="translate(1146 604)"><path d="M0 -30 9 6 0 0 -9 6Z"/><text x="0" y="26">${escapeHtml(s.northLabel)}</text></g>` +
     `<g class="scale" transform="translate(960 630)"><path d="M0 -6V0H100V-6M50 -4V0"/><text x="50" y="-12">${escapeHtml(s.scaleBar)}</text></g>` +
     `</g>` +
-    `<g id="plan-lots" role="listbox" aria-label="${escapeHtml(s.lotsLabel)}" aria-orientation="horizontal">${lotShapes}</g>` +
+    `<g id="plan-lots" role="listbox" aria-label="${escapeHtml(s.lotsLabel)}">${lotShapes}</g>` +
     // Drawn above every lot, so a ring is never half hidden under a neighbour. The script sets their points.
     `<polygon class="sel-ring" id="sel-ring" points="" aria-hidden="true"/><polygon class="focus-ring" id="focus-ring" points="" aria-hidden="true"/>` +
     `</svg>`

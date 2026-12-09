@@ -263,17 +263,16 @@ export async function hit(db: D1Database, key: string, windowSeconds: number, no
   return row?.count ?? 1;
 }
 
-export async function hits(db: D1Database, key: string, windowSeconds: number, now: Date): Promise<number> {
-  const t = Math.floor(now.getTime() / 1000);
-  const row = await db
-    .prepare('SELECT count FROM rate_limits WHERE key = ?1 AND window_start > ?2 - ?3')
-    .bind(key, t, windowSeconds)
-    .first<{ count: number }>();
-  return row?.count ?? 0;
-}
-
 export async function clearHits(db: D1Database, key: string): Promise<void> {
   await db.prepare('DELETE FROM rate_limits WHERE key = ?1').bind(key).run();
+}
+
+/** Housekeeping done at each sign-in: sessions past their time and counters whose window is long over. */
+export async function purgeExpired(db: D1Database, now: Date): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM sessions WHERE expires_at <= ?1').bind(now.toISOString()),
+    db.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(Math.floor(now.getTime() / 1000) - 86_400),
+  ]);
 }
 
 /**

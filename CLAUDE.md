@@ -13,7 +13,7 @@ Portfolio piece 3 of Grafica's full stack set (Commission 2282, plan row 15.3 in
 - **Every write** to a lot goes through `changeStatus` or `changePrice` in `src/worker/db.ts`: the version check and
   the audit row are one D1 batch. The audit log is append-only by trigger; do not add a path around it.
 - **Before claiming green:** `npm run build && npm run typecheck && npm run lint && npm run test:unit`, then
-  `npm run redgreen` (exit 0: 8 reds caught) and `npx playwright test`. A green without its red does not count.
+  `npm run redgreen` (exit 0: 9 reds caught) and `npx playwright test`. A green without its red does not count.
 - **Secrets:** there are none. No Worker secret, no API key. The demo password is public by design
   (`src/shared/demo.ts`) and exists only while `DEMO_MODE` is "true". `.env*` and `.dev.vars` are ignored.
 - **The preview stays noindex** (header, meta, `robots.txt`, `public/_headers`) until Luis says otherwise.

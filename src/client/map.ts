@@ -1,4 +1,4 @@
-import { escapeHtml as e, fill, formatArea, formatPrice, lotLabel, pricePerM2, statusLabel } from '../shared/format.ts';
+import { escapeHtml as e, fill, formatArea, formatPrice, hatchFill, lotLabel, pricePerM2, statusLabel } from '../shared/format.ts';
 import type { MapPageData } from '../shared/page-data.ts';
 import type { LotStatus, PublicLot, PublicState } from '../shared/types.ts';
 import { STATUSES } from '../shared/types.ts';
@@ -56,10 +56,6 @@ function sorted(): PublicLot[] {
   }
   if (filters.sort === 'area') return all.sort((a, b) => b.areaM2 - a.areaM2);
   return all;
-}
-
-function hatchFill(status: LotStatus): string {
-  return status === 'reserved' ? 'url(#hatch-reserved)' : status === 'sold' ? 'url(#hatch-sold)' : 'none';
 }
 
 /** Draws the current state into what the server already built: the plan, the table, the counts and the card. */
@@ -121,7 +117,7 @@ function renderCard(): void {
     lot.status === 'sold'
       ? `<button type="button" class="btn btn-outline" data-card="available">${e(s.seeAvailable)}</button>`
       : `<button type="button" class="btn" data-card="ask">${e(s.askThis)}</button>`;
-  cardBody.innerHTML = `<div class="card-head"><h2 class="card-title" id="card-title">${e(s.lot)} <span class="mono">${lot.id}</span></h2><span class="badge badge-${lot.status}">${e(statusLabel(lot.status, s))}</span></div>
+  cardBody.innerHTML = `<div class="card-head"><h2 class="card-title" id="card-title">${e(s.lot)} <span class="mono">${e(lot.id)}</span></h2><span class="badge badge-${lot.status}">${e(statusLabel(lot.status, s))}</span></div>
 <dl>
 <div><dt>${e(s.cArea)}</dt><dd class="mono">${formatArea(lot.areaM2)}</dd></div>
 <div><dt>${e(s.cPrice)}</dt><dd class="mono">${e(price)}</dd></div>
