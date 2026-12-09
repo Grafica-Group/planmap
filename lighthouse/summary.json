@@ -13,9 +13,9 @@
       "best-practices": 100,
       "seo": 66,
       "agentic-browsing": 100,
-      "lcp": "1.1\u00a0s",
+      "lcp": "1.1 s",
       "cls": "0.015",
-      "tbt": "0\u00a0ms",
+      "tbt": "0 ms",
       "fetchTime": "2026-12-09T13:17:37.537Z"
     },
     {
@@ -30,9 +30,9 @@
       "best-practices": 100,
       "seo": 66,
       "agentic-browsing": 100,
-      "lcp": "1.2\u00a0s",
+      "lcp": "1.2 s",
       "cls": "0",
-      "tbt": "0\u00a0ms",
+      "tbt": "0 ms",
       "fetchTime": "2026-12-09T13:17:49.058Z"
     },
     {
@@ -47,9 +47,9 @@
       "best-practices": 100,
       "seo": 66,
       "agentic-browsing": 100,
-      "lcp": "1.2\u00a0s",
+      "lcp": "1.2 s",
       "cls": "0",
-      "tbt": "0\u00a0ms",
+      "tbt": "0 ms",
       "fetchTime": "2026-12-09T13:18:00.302Z"
     },
     {
@@ -64,10 +64,27 @@
       "best-practices": 100,
       "seo": 66,
       "agentic-browsing": 100,
-      "lcp": "5.8\u00a0s",
+      "lcp": "5.8 s",
       "cls": "0",
-      "tbt": "0\u00a0ms",
+      "tbt": "0 ms",
       "fetchTime": "2026-12-09T13:18:53.427Z"
+    },
+    {
+      "run": "4 (after the redeploy)",
+      "lighthouse": "13.7.0",
+      "url": "https://planmap.luis-gallego.workers.dev/",
+      "formFactor": "mobile",
+      "rttMs": 150,
+      "throughputKbps": 1638,
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66,
+      "agentic-browsing": 100,
+      "lcp": "1.1 s",
+      "cls": "0.015",
+      "tbt": "0 ms",
+      "fetchTime": "2026-12-09T13:33:02.024Z"
     }
   ]
 }
