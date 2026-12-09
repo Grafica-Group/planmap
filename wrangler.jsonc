@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "planmap",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "planmap",
+      "database_id": "ba796c7d-3198-46bb-a31d-07ca5ce950b5",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // DEMO_MODE shows the demo accounts on the sign-in page and lets the daily cron put the data back to the seed.
+  // SITE_INDEXABLE stays "false" until the owner says otherwise: every response then carries noindex, nofollow.
+  "vars": { "DEMO_MODE": "true", "SITE_INDEXABLE": "false" },
+  "triggers": { "crons": ["0 9 * * *"] },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "planmap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PlanMap: a full-stack lot availability app for a fictional development (Cloudflare Workers + D1).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "seed:gen": "node scripts/gen-seed.ts",
+    "db:local": "wrangler d1 migrations apply planmap --local",
+    "dev": "npm run build && npm run db:local && wrangler dev --local --port 8787",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json",
+    "lint": "eslint .",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "redgreen": "bash scripts/redgreen.sh",
+    "deploy": "npm run build && wrangler d1 migrations apply planmap --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.172.1"
+  }
+}

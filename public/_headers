@@ -1,0 +1,14 @@
+# Static files are answered before the Worker runs, so the headers the Worker adds are repeated here.
+# The preview is noindex until the owner says otherwise (LA1). To go indexable, remove the X-Robots-Tag lines
+# here and set SITE_INDEXABLE to "true" in wrangler.jsonc: tests/integration/worker.test.ts reads both.
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# BU9: these addresses carry the hash of their content (?v=), so a year is safe.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

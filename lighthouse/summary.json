@@ -1,0 +1,73 @@
+{
+  "note": "Runs 1 to 3 are the reading. Run \"red\" slows the network to 150 kbps and 800 ms on purpose, to show the performance score can fall (a CPU slowed 20x did not move it: the page runs almost no script). SEO is held at 66 by is-crawlable alone: the preview is noindex.",
+  "runs": [
+    {
+      "run": "1",
+      "lighthouse": "13.7.0",
+      "url": "https://planmap.luis-gallego.workers.dev/",
+      "formFactor": "mobile",
+      "rttMs": 150,
+      "throughputKbps": 1638,
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66,
+      "agentic-browsing": 100,
+      "lcp": "1.1\u00a0s",
+      "cls": "0.015",
+      "tbt": "0\u00a0ms",
+      "fetchTime": "2026-12-09T13:17:37.537Z"
+    },
+    {
+      "run": "2",
+      "lighthouse": "13.7.0",
+      "url": "https://planmap.luis-gallego.workers.dev/",
+      "formFactor": "mobile",
+      "rttMs": 150,
+      "throughputKbps": 1638,
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66,
+      "agentic-browsing": 100,
+      "lcp": "1.2\u00a0s",
+      "cls": "0",
+      "tbt": "0\u00a0ms",
+      "fetchTime": "2026-12-09T13:17:49.058Z"
+    },
+    {
+      "run": "3",
+      "lighthouse": "13.7.0",
+      "url": "https://planmap.luis-gallego.workers.dev/",
+      "formFactor": "mobile",
+      "rttMs": 150,
+      "throughputKbps": 1638,
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66,
+      "agentic-browsing": 100,
+      "lcp": "1.2\u00a0s",
+      "cls": "0",
+      "tbt": "0\u00a0ms",
+      "fetchTime": "2026-12-09T13:18:00.302Z"
+    },
+    {
+      "run": "red",
+      "lighthouse": "13.7.0",
+      "url": "https://planmap.luis-gallego.workers.dev/",
+      "formFactor": "mobile",
+      "rttMs": 800,
+      "throughputKbps": 150,
+      "performance": 65,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 66,
+      "agentic-browsing": 100,
+      "lcp": "5.8\u00a0s",
+      "cls": "0",
+      "tbt": "0\u00a0ms",
+      "fetchTime": "2026-12-09T13:18:53.427Z"
+    }
+  ]
+}

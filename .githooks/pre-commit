@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# pre-commit: scan the index for secrets before the commit exists (GitHub's push protection acts only after).
+# Versioned on purpose; hooks do not travel with a clone, so run once per clone:
+#     git config core.hooksPath .githooks
+# --redact keeps a found value off the screen; -v still prints the rule, file and line.
+#
+# How to see it fail (do this whenever gitleaks changes version): make a decoy shaped like a GitHub personal
+# token without writing it literally in any file of the repository, then
+#     git add -f decoy.txt && git commit -m "must be refused"      # refused, exit 1, rule github-pat
+#     git rm --cached decoy.txt && rm decoy.txt
+# The -f matters: without it an ignored decoy is never staged, the scan sees nothing and exits 0.
+# An AWS example key is NOT a decoy: gitleaks allow-lists it, and a well-formed AWS key id alone no longer fires.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed; the index cannot be checked." >&2
+  exit 1
+fi
+if ! gitleaks git --staged --no-banner --redact -v; then
+  echo >&2
+  echo "pre-commit: REFUSED. gitleaks found something in the index (rule and file above, value redacted)." >&2
+  echo "  A false positive goes in .gitleaksignore WITH its reason. A real secret: unstage it and rotate it." >&2
+  exit 1
+fi
