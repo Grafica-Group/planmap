@@ -1,6 +1,6 @@
 # Design review
 
-The piece read against Luis's Design Reviewer Checklist (the Google Doc, read whole on 9 December 2026) and against
+The piece read against the owner's Design Reviewer Checklist (the Google Doc, read whole on 9 December 2026) and against
 gestion's `STANDARD_Website_Design_and_Build.md`, on the plan, the list view and the sales desk.
 
 ## Direction (DS36)
@@ -24,7 +24,7 @@ is the event the product exists to show; it runs four times and rests, and not a
   because it hid whenever the contact section was partly on screen. The phone test caught it.
 - R27, motion that never stops: the one animation runs four times and rests.
 - R18, a bilingual audience: English and Spanish, with a switch in the header and in the phone menu.
-- R12, the footer credit: LA3's wording, "Powered by GCG", is used; the wording question is still Luis's.
+- R12, the footer credit: LA3's wording, "Powered by GCG", is used; the wording question is still the owner's.
 
 ## The checklist: 94 items, 63 pass, 3 partial, 27 n/a, 1 open, 0 fail
 
@@ -32,7 +32,7 @@ Counted by the script that wrote this table.
 
 | # | Section | Item | Verdict | Evidence |
 |---|---|---|---|---|
-| 1 | General | Preview is set and on the correct navigation item | n/a | A setting of another platform's dashboard. The preview is https://planmap.luis-gallego.workers.dev, noindex |
+| 1 | General | Preview is set and on the correct navigation item | n/a | A setting of another platform's dashboard. The preview is https://planmap.grafica.group, noindex |
 | 2 | General | A favicon is uploaded | pass | favicon.svg, a 48 px PNG and an apple-touch icon, drawn from the mark by scripts/build.mjs |
 | 3 | General | All pages have a title (h1) | pass | One h1 on the plan, the sign-in, the desk and the 404; read by the integration and e2e tests |
 | 4 | General | Confirm time has been tracked | open | Not done by this session: a Clockify entry is the PM's to post |
@@ -52,7 +52,7 @@ Counted by the script that wrote this table.
 | 18 | Spacing | Spacing and margins between content are consistent | pass | Read at 375, 768 and 1440 in screenshots |
 | 19 | Spacing | Spacing between columns is consistent, and with the edges | pass | One gutter variable per breakpoint |
 | 20 | Spacing | No large gaps below the header or above the footer | pass | A gap under the desk's tiles was found in the screenshots and removed |
-| 21 | Spacing | Hero height makes sense and is consistent | partial | There is no full-height hero (DS15): the first screen is the title and the working plan. A deliberate choice for an app page, noted for Luis |
+| 21 | Spacing | Hero height makes sense and is consistent | partial | There is no full-height hero (DS15): the first screen is the title and the working plan. A deliberate choice for an app page, noted for the owner |
 | 22 | Navigation | Navigation links are spaced evenly | pass | One gap value |
 | 23 | Navigation | Nav hover graphic is spaced well from the link text | pass | The brand's diamond appears under the link (DS11) |
 | 24 | Navigation | Nav drop-down arrow is positioned evenly | n/a | No drop-down in the navigation |
@@ -127,7 +127,7 @@ Counted by the script that wrote this table.
 | 93 | Buildout | Mobile nav social icons match desktop | n/a | No social icons |
 | 94 | Buildout | Hero heights are adjusted for mobile | pass | The intro has its own phone layout |
 
-## Notes for Luis
+## Notes for the owner
 
 1. **No full-height hero (DS15).** The first screen is the title and the plan itself. For an app page I judged the
    plan to be the hero. If the piece should open on a full-height hero, that is a design change, not a fix.

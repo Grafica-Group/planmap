@@ -4,6 +4,8 @@
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // The public address. The workers.dev address above keeps answering beside it.
+  "routes": [{ "pattern": "planmap.grafica.group", "custom_domain": true }],
   "preview_urls": false,
   "assets": { "directory": "./public" },
   "d1_databases": [

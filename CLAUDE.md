@@ -16,5 +16,5 @@ Portfolio piece 3 of Grafica's full stack set (Commission 2282, plan row 15.3 in
   `npm run redgreen` (exit 0: 9 reds caught) and `npx playwright test`. A green without its red does not count.
 - **Secrets:** there are none. No Worker secret, no API key. The demo password is public by design
   (`src/shared/demo.ts`) and exists only while `DEMO_MODE` is "true". `.env*` and `.dev.vars` are ignored.
-- **The preview stays noindex** (header, meta, `robots.txt`, `public/_headers`) until Luis says otherwise.
+- **The preview stays noindex** (header, meta, `robots.txt`, `public/_headers`) until the owner says otherwise.
 - **Commits:** the pre-commit hook runs gitleaks (`git config core.hooksPath .githooks` once per clone).

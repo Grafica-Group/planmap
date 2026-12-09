@@ -2,6 +2,7 @@
   "name": "planmap",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "PlanMap: a full-stack lot availability app for a fictional development (Cloudflare Workers + D1).",
   "engines": {

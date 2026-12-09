@@ -7,8 +7,8 @@ seconds, with no reload.
 It runs on Cloudflare Workers with a D1 database, in strict TypeScript, with no framework and no runtime
 dependency. Built by Grafica Group (https://grafica.group) as a portfolio piece.
 
-**Preview:** https://planmap.luis-gallego.workers.dev (Spanish at `/es/`). It is marked noindex.
-**Sales desk:** https://planmap.luis-gallego.workers.dev/admin. The sign-in page prints two demonstration
+**Preview:** https://planmap.grafica.group (Spanish at `/es/`). It is marked noindex.
+**Sales desk:** https://planmap.grafica.group/admin. The sign-in page prints two demonstration
 accounts (an agent and a manager). The data returns to its starting point every day at 09:00 UTC.
 
 The development, Cerro Almagre, is invented: its 60 lots, prices, streets and people are made up, and the plan is
@@ -180,8 +180,9 @@ behind, and failed when run alone. It now writes its own row.
 | The same page on a 150 kbps line (planted) | Performance 65: the score moves when the network does |
 | Transfer, gzip | HTML 16.2 kB, CSS 5.8 kB, map script 4.2 kB, desk script 3.5 kB |
 
-The figures are in `lighthouse/summary.json`. Lighthouse was run by hand, not in CI: nothing here stops a later
-commit from making the page slower.
+The figures are in `lighthouse/summary.json`. They were taken at the Worker's workers.dev address, before the
+custom domain was added; the file names that address. Lighthouse was run by hand, not in CI: nothing here stops a
+later commit from making the page slower.
 
 ## Run it
 
@@ -199,7 +200,7 @@ npm run test:unit                     # unit and integration
 npm run redgreen                      # the nine planted faults
 npx playwright install chromium       # once
 npx playwright test                   # starts its own Worker on a fresh database
-E2E_BASE_URL=https://planmap.luis-gallego.workers.dev npx playwright test   # read-only tests on the preview
+E2E_BASE_URL=https://planmap.grafica.group npx playwright test   # read-only tests on the preview
 ```
 
 `npm run deploy` builds, applies the migrations to the remote D1 and deploys. Roll back with
@@ -224,4 +225,4 @@ To change the lots, edit `src/data/plan.ts` and run `npm run seed:gen`.
 
 Typefaces: Archivo (Omnibus-Type) and IBM Plex Mono (IBM), both under the SIL Open Font License 1.1, self-hosted
 as latin subsets with their licences in `public/fonts/`. Built by Grafica Group, https://grafica.group.
-The code carries no licence yet: the repository is private and all rights are reserved.
+The code is under the MIT licence (see `LICENSE`). The typefaces keep their own licence, named above.

@@ -165,7 +165,7 @@ test.describe('layout (BU1 to BU5, DS12, DS20), each detector with its planted f
     await page.locator('#lots-body .btn').first().hover();
     await page.waitForTimeout(250);
     expect(await textContrast(page, '#lots-body .btn')).toBeGreaterThanOrEqual(4.5);
-    // The red: the fault Luis named (R58), a link that turns to its ground's colour under the pointer.
+    // The red: the fault the owner named (R58), a link that turns to its ground's colour under the pointer.
     await page.evaluate(() => {
       const style = new CSSStyleSheet();
       style.replaceSync('.nav a:hover { color: #F6F2E9; }');
